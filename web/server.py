@@ -17,10 +17,15 @@ BASE_DIR = Path(__file__).resolve().parent
 
 
 class WebServer:
-    def __init__(self):
+    def __init__(self, status_store):
+        self.status_store = status_store
         self.app = Bottle()
         
         self.app.get("/")(self.dashboard)
+        
+        self.app.get("/api/status")(
+            self.get_status
+        )
         
         self.app.get("/static/<filename:path>")(
             self.get_static
@@ -33,6 +38,12 @@ class WebServer:
                 str(BASE_DIR / "views")
             ]
         )
+    
+    def get_status(self):
+        response.set_header(
+            "Cache-Control", "no-store"
+        )
+        return self.status_store.get_status()
     
     def get_static(self, filename):
         return static_file(

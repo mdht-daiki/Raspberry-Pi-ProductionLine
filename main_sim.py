@@ -13,7 +13,7 @@ def main():
     panel = RaspberryPiSimulator(output_controls=False)
     panel.title("ProductionLine - Raspberry Pi I/O Simulator")
     app = Application(HardwareController(pins, backend=SimBackend(panel, pins)))
-    web_server = WebServer()
+    web_server = WebServer(app.status_store)
     timer = None
     closed = False
 
@@ -44,7 +44,7 @@ def main():
 
     panel.protocol("WM_DELETE_WINDOW", close)
     try:
-        web_server.start()
+        web_server.start(host="172.16.54.130", port=8080)
         tick()
         panel.mainloop()
     finally:

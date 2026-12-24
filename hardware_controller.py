@@ -152,23 +152,9 @@ class HardwareController:
                 return "WAIT "
             elif state == StationState.ERROR:
                 return "ERR  "
-        
-        def get_production_line_state_text(state):
-            if state == ProductionLineState.RUNNING:
-                return "RUNNING"
-            elif state == ProductionLineState.STOPPING:
-                return "STOPPING"
-            elif state == ProductionLineState.STOPPED:
-                return "STOPPED"
-            elif state == ProductionLineState.EMERGENCY:
-                return "EMERGENCY"
-            elif state == ProductionLineState.FAULT:
-                return "FAULT"
-            elif state == ProductionLineState.RECOVERED:
-                return "RECOVERED"
-        
+
         self.oled.clear_image()
-        self.oled.draw_text(0,  0, f"LINE: {get_production_line_state_text(production_line_state)}", font_size=10)
+        self.oled.draw_text(0,  0, f"LINE: {production_line_state.name}", font_size=10)
         self.oled.draw_text(0, 10, "LD   PR   IN   UL   ", font_size=10)
         text = "".join([get_state_text(state) for state in [l, p, i, u]])
         self.oled.draw_text(0, 20, text, font_size=10)

@@ -76,3 +76,22 @@ class Station:
             and self.accumulated_elapsed_time != 0):
             self.started_at = now
             self.state = StationState.PROCESSING
+    
+    def get_elapsed_time(self, now):
+        if self.work is None:
+            return 0.0
+        
+        if self.state == StationState.COMPLETE:
+            return self.process_time
+        
+        elapsed = self.accumulated_elapsed_time
+        
+        if self.state == StationState.PROCESSING:
+            elapsed += now - self.started_at
+        
+        return max(0.0, min(elapsed, self.process_time))
+    
+    def get_progress(self, now):
+        if self.process_time <= 0:
+            return 0.0
+        return self.get_elapsed_time(now) / self.process_time * 100

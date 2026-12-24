@@ -101,7 +101,7 @@
 
       for (const log of [...logs].reverse()) {
         const row = tbody.insertRow();
-        row.insertCell().textContent = log.time ?? "—";
+        row.insertCell().textContent = displayTime(log.time);
         row.insertCell().textContent = log.work_id ?? "—";
         const cell = row.insertCell();
         const state = String(log.result || "—").toUpperCase();
@@ -252,7 +252,7 @@
       $("total").textContent = countText(data.total);
       $("pass").textContent = countText(data.pass);
       $("fail").textContent = countText(data.fail);
-      $("updated-at").textContent = data.updated_at ?? "—";
+      $("updated-at").textContent = displayTime(data.updated_at);
       $("data-mode").textContent = isDemo ? "サンプルデータ" : "API データ";
       for (const name of stationNames) {
         updateStation(name, data.stations?.[name] || {});
@@ -263,14 +263,14 @@
     }
 
     makeStationCards();
-    updateDashboard(demoData, true);
+    //updateDashboard(demoData, true);
     new ResizeObserver(() => drawChart()).observe($("production-chart"));
 
     // --------------------------------------------------
     // 6. Bottle側の /api/status 実装後に、下記を有効にする。
     //    updateDashboard() には demoData と同じ形の JSON を渡す。
     // --------------------------------------------------
-    /*
+    
     async function pollDashboard() {
       try {
         const response = await fetch("/api/status", { cache: "no-store" });
@@ -281,8 +281,20 @@
         $("data-mode").textContent = "API 通信エラー";
         console.error(error);
       } finally {
-        setTimeout(pollDashboard, 1000);
+        setTimeout(pollDashboard, 200);
       }
     }
     pollDashboard();
-    */
+    
+    function displayTime(value) {
+        if (!value) return "-";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) {return value;}
+        return date.toLocaleTimeString("ja-JP", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hourCycle: "h23"
+        });
+    }
+    
