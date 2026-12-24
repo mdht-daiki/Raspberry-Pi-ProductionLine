@@ -6,12 +6,14 @@ from hardware.sim_backend import SimBackend
 from hardware_controller import HardwareController
 from main import Application
 from pin import pins
+from web.server import WebServer
 
 
 def main():
     panel = RaspberryPiSimulator(output_controls=False)
     panel.title("ProductionLine - Raspberry Pi I/O Simulator")
     app = Application(HardwareController(pins, backend=SimBackend(panel, pins)))
+    web_server = WebServer()
     timer = None
     closed = False
 
@@ -23,6 +25,8 @@ def main():
         if timer is not None:
             panel.after_cancel(timer)
         try:
+            if hasattr(web_server, "thread"):
+                web_server.stop()
             app.cleanup()
         finally:
             panel.destroy()
@@ -40,6 +44,7 @@ def main():
 
     panel.protocol("WM_DELETE_WINDOW", close)
     try:
+        web_server.start()
         tick()
         panel.mainloop()
     finally:

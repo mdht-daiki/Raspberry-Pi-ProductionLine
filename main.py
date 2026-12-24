@@ -5,6 +5,7 @@ from time import sleep, monotonic
 from hardware_controller import HardwareController
 from pin import pins
 from production_line import ProductionLine
+from web.server import WebServer
 
 
 class Application:
@@ -55,14 +56,20 @@ class Application:
 
 def main():
     app = Application(HardwareController(pins))
+    web_server = WebServer()
     try:
+        web_server.start()
         while True:
             app.tick()
             sleep(0.001)
     except KeyboardInterrupt:
         pass
     finally:
-        app.cleanup()
+        try:
+            if hasattr(web_server, "thread"):
+                web_server.stop()
+        finally:
+            app.cleanup()
 
 
 if __name__ == "__main__":

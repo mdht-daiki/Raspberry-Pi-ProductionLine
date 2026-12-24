@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Production Monitor</title>
+  <link rel="stylesheet" href="static/styles.css">
+</head>
+<body>
+  <main class="dashboard">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">▥</div>
+        <h1>PRODUCTION MONITOR</h1>
+      </div>
+      <div class="header-right">
+        <span class="sample-label" id="data-mode">サンプルデータ</span>
+        <span class="line-state theme-gray" id="line-state" role="status">
+          <span class="status-dot"></span><span id="line-state-text">STOPPED</span>
+        </span>
+      </div>
+    </header>
+
+    <section class="metrics" aria-label="生産実績">
+      <article class="metric"><div class="metric-label">TOTAL</div><div class="metric-value" id="total">0</div></article>
+      <article class="metric metric-pass"><div class="metric-label">PASS</div><div class="metric-value" id="pass">0</div></article>
+      <article class="metric metric-fail"><div class="metric-label">FAIL</div><div class="metric-value" id="fail">0</div></article>
+    </section>
+
+    <section aria-labelledby="station-heading">
+      <div class="section-heading">
+        <h2 id="station-heading">Station Status</h2>
+        <span class="section-note">Loader → Processor → Inspector → Unloader</span>
+      </div>
+      <div class="stations" id="stations">
+        <!-- 各 Station は JavaScript で描画する -->
+      </div>
+    </section>
+
+    <section class="history" aria-labelledby="history-heading">
+      <div class="history-header">
+        <h2 id="history-heading">Production History</h2>
+        <div class="tabs" role="tablist" aria-label="履歴の表示方法">
+          <button type="button" id="tab-chart" role="tab" aria-selected="true" aria-controls="panel-chart">グラフ</button>
+          <button type="button" id="tab-log" role="tab" aria-selected="false" aria-controls="panel-log" tabindex="-1">生産ログ</button>
+        </div>
+      </div>
+      <div class="pane" id="panel-chart" role="tabpanel" aria-labelledby="tab-chart">
+        <div class="chart-caption"><span class="chart-key"></span> 累積生産数（個）</div>
+        <canvas id="production-chart" role="img" aria-label="累積生産数の階段グラフ"></canvas>
+      </div>
+      <div class="pane" id="panel-log" role="tabpanel" aria-labelledby="tab-log" hidden>
+        <div class="log-summary" id="log-summary"></div>
+        <div class="table-scroll" tabindex="0" aria-label="生産ログ一覧">
+          <table>
+            <thead><tr><th>完了時刻</th><th>Work ID</th><th>検査結果</th><th class="numeric">累積生産数</th></tr></thead>
+            <tbody id="log-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <p class="footer">最終更新：<time id="updated-at">—</time></p>
+  </main>
+
+  <script src="static/script.js">
+  </script>
+</body>
+</html>
