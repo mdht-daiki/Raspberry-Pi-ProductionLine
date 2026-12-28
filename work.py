@@ -12,6 +12,25 @@ from time import time
 
 @dataclass
 class Work:
+    """
+    製品を表すクラス。
+    将来的にトレーサビリティ機能の実装を予定。
+    
+    Attributes:
+        work_id (int):
+            製品ID
+        created_at (float):
+            制御用の開始時間(monotonic)
+        inspection_result (Optional[bool]):
+            検査結果、良品ならTrue、不良品ならFalse
+        history (list):
+            トレーサビリティ用の予約項目
+            現在未使用
+        created_timestamp (float):
+            ダッシュボード表示用の開始時刻(time.time)
+        completed_timestamp (Optional[float]):
+            ダッシュボード表示用の完了時刻(time.time)
+    """
     work_id: int
     created_at: float  # 制御用(monotonic)
     inspection_result: Optional[bool] = None

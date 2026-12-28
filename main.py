@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""実機・GUI 共通の制御ループ。1回分を tick() に分離。"""
+"""
+実機とシミュレータで共通のApplicationクラスのモジュール、兼
+Raspberry Pi実機で実行する場合の実行ファイル。
+"""
 from time import sleep, monotonic, time
 from hardware_controller import HardwareController
 from pin import pins
@@ -11,6 +14,7 @@ from web.snapshot import create_snapshot
 
 
 class Application:
+    """実機・GUI 共通の制御ループにあたるApplicationクラス"""
     def __init__(self, hardware_controller):
         self.hardware_controller = hardware_controller
         self.production_line = ProductionLine()
@@ -21,12 +25,18 @@ class Application:
         self.last_publish_at = None
         self.publish_interval = 0.1
 
-    def tick(self):
+    def tick(self) -> None:
+        """1ループ単位の処理"""
         hardware = self.hardware_controller
         line = self.production_line
         now = monotonic()
-        hardware.update()
+
+        # スイッチ状態の取得        
+        hardware.update()        
         switch_state = hardware.get_switch_state()
+        
+        # 入力スイッチによる分岐
+        # TODO: EMERGENCYスイッチ(2)が最優先判定にする
         if switch_state[0]:
             line.start(now)
         elif switch_state[1]:
@@ -36,8 +46,11 @@ class Application:
         elif switch_state[3]:
             line.recover()
         
+        # stationのstateを更新
+        # workの処理が完了していたらcompletedに代入する
         completed = line.update(now)
 
+        # work処理完了時の処理
         if completed is not None:
             completed.completed_timestamp = time()
             self.completed_works.append(completed)
@@ -47,6 +60,7 @@ class Application:
             else:
                 self.count_failed += 1
 
+        # 各種stateを外部I/O・GUIに反映
         states = line.get_changed_station_states()
         line_state = line.get_state()
         hardware.render_led(states)
@@ -55,21 +69,21 @@ class Application:
         )
         hardware.render_line_led(line_state)
         
-        snapshot_now = monotonic()
-        
+        # dashboard用の状態snapshotの作成
         if (
             self.last_publish_at is None
-            or snapshot_now - self.last_publish_at >= self.publish_interval
+            or now - self.last_publish_at >= self.publish_interval
         ):
-            snapshot = create_snapshot(self, snapshot_now)
+            snapshot = create_snapshot(self, now)
             self.status_store.publish(snapshot)
-            self.last_publish_at = snapshot_now
+            self.last_publish_at = now
 
     def cleanup(self):
         self.hardware_controller.cleanup()
 
 
 def main():
+    """Raspberry Pi実機におけるmain関数"""
     app = Application(HardwareController(pins))
     web_server = WebServer(app.status_store)
     try:

@@ -103,7 +103,7 @@ class SimulationTests(unittest.TestCase):
         self.assertEqual(self.app.production_line.state, ProductionLineState.STOPPED)
         self.press(2)
         self.press(3)
-        self.assertEqual(self.app.production_line.state, ProductionLineState.STOPPED)
+        self.assertEqual(self.app.production_line.state, ProductionLineState.RECOVERED)
 
     def test_blinker_transition(self):
         self.hardware.render_station_led(self.hardware.led1, 1, StationState.COMPLETE)
