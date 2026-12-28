@@ -16,6 +16,23 @@ class StationState(Enum):
     ERROR = auto()
 
 class Station:
+    """
+    搬入・加工・検査・搬出などの各工程を表す基底クラス
+    
+    Attributes:
+        process_time (int):
+            その処理にかかる時間
+        state (StationState):
+            現在の工程の状態
+        work (Work):
+            処理している製品
+        started_at (float):
+            工程の開始時間
+        accumulated_elapsed_time (float):
+            緊急停止までに処理していた時間
+            緊急停止時に記録される
+    
+    """
     def __init__(self, process_time):
         self.process_time = process_time
         self.state = StationState.IDLE
@@ -37,6 +54,7 @@ class Station:
         self.state = StationState.PROCESSING
     
     def update(self, now):
+        """メインループ"""
         if self.state == StationState.PROCESSING:
             elapsed = self.accumulated_elapsed_time + now - self.started_at
             if elapsed >= self.process_time:

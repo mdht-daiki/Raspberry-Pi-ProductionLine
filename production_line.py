@@ -24,6 +24,10 @@ class ProductionLineState(Enum):
     RESUME = auto()
 
 class ProductionLine:
+    """
+    工場の生産ラインをシミュレートしたクラス
+    搬入・加工・検査・搬出それぞれのStationクラスの上位
+    """
     def __init__(self):
         self.loader = Loader(1)
         self.processor = Processor(5)
@@ -45,23 +49,30 @@ class ProductionLine:
         self.start_flag = False
     
     def transfer(self, upstream, downstream):
+        """内部で次の工程Stationに渡す処理"""
         if upstream.can_release() and downstream.can_accept():
             work = upstream.release()
             downstream.accept(work)
     
     def start_new_work(self):
+        """新しい製品Workを流し込む"""
         if self.loader.can_accept():
             work = Work(work_id=self.work_counter, created_at=monotonic())
             self.work_counter += 1
             self.loader.accept(work)
     
     def unload(self):
+        """処理完了したWorkを取り出す"""
         if self.unloader.can_release():
             work = self.unloader.release()
             return work
         return None
     
     def update(self, now):
+        """
+        メインループ
+        NOTE: station statesの変更は必ずこの中に集約し、他でやらないこと
+        """
         self.last_station_states = {
             "loader": self.loader.state,
             "processor": self.processor.state,
@@ -70,7 +81,6 @@ class ProductionLine:
         }
         completed = None
         
-        # station statesの変更はこの中で行う
         if self.state == ProductionLineState.EMERGENCY:
             for station in self.stations:
                 station.pause(now)
@@ -88,9 +98,12 @@ class ProductionLine:
             
             completed = self.unload()
             
+            # 下流工程から順に搬送判定することで、
+            # 同一tick内で空いたStationを上流工程が利用できる。
             self.transfer(self.inspector, self.unloader)
             self.transfer(self.processor, self.inspector)
             self.transfer(self.loader, self.processor)
+            
             if self.state == ProductionLineState.RUNNING:
                 self.start_new_work()
             if (self.state == ProductionLineState.STOPPING
@@ -105,6 +118,7 @@ class ProductionLine:
             return None
     
     def get_changed_station_states(self):
+        """今回のupdateでstationStateが変わったものだけ返す"""
         return {
             "loader": (self.loader.state
                        if self.loader.state != self.last_station_states["loader"]
